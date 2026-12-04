@@ -1,5 +1,5 @@
 # Soundrack
-A sample-based, round-robin capable synthesizer and percussion-oriented sequenzer written in Python and Cython.
+A sample-based, round-robin capable synthesizer and percussion-oriented sequenzer written in Python and Cython, based on the [SamplerBox](https://samplerbox.org) [audio engine](https://github.com/josephernest/samplerbox).
 
 Mix and play in-memory, wave-file-based audio samples in real-time with SoundMachine.
 
@@ -132,7 +132,7 @@ If you experience drifting, calibrate PercussionMachine using calib_player and c
 See [/tests](https://github.com/PaulChristopher/soundrack/tree/master/tests)
 
 # Credits
-Work based on SamplerBox by Jospeh Ernest https://github.com/josephernest/samplerbox
+Work based on [SamplerBox](https://github.com/josephernest/samplerbox) by Joseph Ernest
 
 # License
 https://creativecommons.org/licenses/by-sa/3.0/
