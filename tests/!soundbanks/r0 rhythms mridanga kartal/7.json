@@ -1,0 +1,13 @@
+{
+    "meta": {
+        "name": "Test tune metronom",
+        "description": "4 matra tala",
+        "length": 4
+},
+    "beats": {
+        "1": [33],
+        "2": [33],
+        "3": [33],
+        "4": [33]
+    }
+}

@@ -1,0 +1,17 @@
+{
+    "meta": {
+        "name": "Elementary Kirtan rhythm mridanga/kartal",
+        "description": "8 matra tala",
+        "length": 8
+},
+    "beats": {
+        "1": [30,33],
+        "2": [],
+        "3": [34],
+        "4": [26,34],
+        "5": [30,33],
+        "6": [23],
+        "7": [23,34],
+        "8": [34]
+    }
+}

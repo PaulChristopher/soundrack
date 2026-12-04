@@ -1,0 +1,54 @@
+[project]
+name = "soundrack"
+version = "0.9.0"
+description = "A sample-based, round-robin capable synthesizer and percussion-oriented sequenzer"
+authors = [
+  {name="Paul Christopher, Joseph Ernest", email="granularity@web.de" }
+]
+maintainers = [
+  {name="Paul Christopher", email="granularity@web.de" }
+]
+readme = "README.md"
+license = "CC-BY-SA-3.0"
+license-files = ["LICEN[CS]E*"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: Unix",
+    "Operating System :: MacOS",
+    "Programming Language :: Cython",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Topic :: Artistic Software",
+    "Topic :: Multimedia :: Sound/Audio",
+    "Topic :: Multimedia :: Sound/Audio :: Mixers",
+    "Topic :: Multimedia :: Sound/Audio :: Players",
+    "Topic :: Multimedia :: Sound/Audio :: Sound Synthesis",
+    "Typing :: Typed"
+]
+keywords = ["samples", "wave file", "round robin", "drum machine", "percussion", "drum", "synthesizer", "player", "mixer", "sequenzer", "MIDI"]
+requires-python = ">=3.11.0"
+dependencies = [
+    "cython>=3.0.10",
+    "numpy>=2.4.6",
+    "psutil>=7.2.2",
+    "setuptools>=75.0.0",
+    "sounddevice>=0.5.6",
+    "soundfile>=0.14.0",
+    "win-precise-time>=1.4.2; platform_system == 'Windows'",
+]
+
+[project.urls]
+Repository = "https://github.com/PaulChristopher/soundrack"
+ 
+[build-system]
+requires = ["setuptools>=75", "cython", "numpy"]
+build-backend = "setuptools.build_meta"

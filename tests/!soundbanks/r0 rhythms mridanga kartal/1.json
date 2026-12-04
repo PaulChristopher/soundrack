@@ -1,0 +1,13 @@
+{
+    "meta": {
+        "name": "Test rhyhtm with velocity information",
+        "description": "4 matra tala",
+        "length": 4
+},
+    "beats": {
+        "1": [33],
+        "2": [],
+        "3": [[34,20]],
+        "4": [[34,20,"concave"]]
+    }
+}

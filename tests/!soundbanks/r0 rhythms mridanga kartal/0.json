@@ -1,0 +1,13 @@
+{
+    "meta": {
+        "name": "Test tune",
+        "description": "4 matra tala",
+        "length": 4
+},
+    "beats": {
+        "1": [33],
+        "2": [],
+        "3": [34],
+        "4": [34]
+    }
+}
