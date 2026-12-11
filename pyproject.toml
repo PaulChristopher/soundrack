@@ -1,6 +1,6 @@
 [project]
 name = "soundrack"
-version = "0.9.0"
+version = "0.9.1"
 description = "A sample-based, round-robin capable synthesizer and percussion-oriented sequenzer"
 authors = [
   {name="Paul Christopher, Joseph Ernest", email="granularity@web.de" }
