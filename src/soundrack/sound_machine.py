@@ -403,7 +403,7 @@ class SoundMachine:
                 for velocity in range(128):
                     if (midinote-1, velocity) in self._samples: 
                         self._samples[(midinote, velocity)] = self._samples[(midinote-1, velocity)]
-                        self.samples_meta[midinote] = self.samples_meta[midinote-1]
+                        self.samples_meta[midinote] = self.samples_meta[midinote-1].copy()  # Do not mark the original note as derived, too
                         if self._samples[(midinote-1, velocity)] is not None:
                             self.samples_meta[midinote]['derived'] = True
 
