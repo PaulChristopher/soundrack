@@ -27,6 +27,8 @@ The wave files need to be named in the format ```{entry_number/midinote_number}-
 avoid the machine-gun effect when playing one and the same percussion sample again and again. Round-robin
 randomley chooses between the available samples and never plays one and the same sample twice. The makes the playback sound more realistic.
 
+Any additional text is not allowed: Files such as "48 Kick.wav" or "48_old.wav" are ignored and a warning is logged.
+
 Wave files must be grouped as soundbanks in separate directories:
 - 0 MyInstrument1_sounbank_directory
 - 1 MyInstrument2_soundbank_directory

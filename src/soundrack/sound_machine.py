@@ -23,6 +23,7 @@ The audio sample files need to be in the format {entry_no}-{velocity}-{sample-va
 0.wav ... 127.wav: Simple numbers if velocity is not needed
 0-80.wav, 0-127.wav, 1-80.wav, 1-127.wav ... : With velocity information
 0-80-1.wav, 0-80-2.wav ... : with velocity and alternative samples for round robin playback
+Files with any additional text in their name (e.g. "48 Kick.wav", "48_old.wav") are ignored.
 
 As in the original version of SamplerBox by Joseph Ernest: The entry number is assumed to be the midinote number.
 If a midinote is missing (48.wav, 50.wav, 51.wav, 55.wav), SoundMachine tries to compensate for the missing
@@ -316,32 +317,22 @@ class SoundMachine:
         self._files_loaded = 0
         self._files_error = 0
         self.loading_error_msg = ""
-        file_pattern = r"(?P<note>\d{1,3})(?P<velocity>-\d{1,3})?(?P<sample>-\d{1,2})?"
+        file_pattern = r"(?P<note>\d{1,3})(?:-(?P<velocity>\d{1,3}))?(?:-(?P<sample>\d{1,2}))?"
         for file in os.listdir(self.dirname):
             if self._signal_stop_loading:
                 return
             fname, ftype = os.path.splitext(file)
             if ftype.lower() != ".wav":
                 continue
-            match = re.match(file_pattern, fname)
-            if match:
-                sample_info = match.groupdict()
-                # Sanitize input
-                for key, value in sample_info.items():
-                    if value is None:
-                        continue
-                    try:
-                        sample_info[key] = value.replace('-', '')
-                        sample_info[key] = int(sample_info[key])
-                        assert 0 <= sample_info[key] <= 127
-                    except ValueError:
-                        logger.error(f"ValueError: Cannot convert string '{sample_info[key]}' to a number")
-                        self._files_error += 1
-                        continue
-                    except AssertionError:
-                        logger.error(f"Assertion error: Value {sample_info[key]}' not in range 0-127")
-                        self._files_error += 1
-                        continue
+            match = re.fullmatch(file_pattern, fname)
+            if not match:
+                logger.warning(f"Ignoring {file}: File name does not match note-velocity-variant.wav")
+            else:
+                sample_info = {key: int(value) if value else None for key, value in match.groupdict().items()}
+                if sample_info["note"] > 127 or (sample_info["velocity"] or 0) > 127:
+                    logger.error(f"Ignoring {file}: Note or velocity not in range 0-127")
+                    self._files_error += 1
+                    continue
                 # Partial loading: Skip files outside of the requested range
                 if not index_start <= sample_info["note"] < index_end:
                     continue
@@ -356,7 +347,7 @@ class SoundMachine:
                     continue
                 # Load sample, actual file loading is done by Sound.__init__ WaveRead.
                 midinote = sample_info["note"]
-                velocity = sample_info["velocity"] or 127
+                velocity = 127 if sample_info["velocity"] is None else sample_info["velocity"]
                 try:
                     if (midinote, velocity) in self._samples:
                         self._samples[midinote, velocity].append(Sound(self, fpath, midinote, velocity))
