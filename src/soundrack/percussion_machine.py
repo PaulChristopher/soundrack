@@ -83,7 +83,7 @@ class Rhythm:
         # Hearbeat pulse is only running if there is no playback. Important: No pulse event for
         # the end marker length+1, which is alredy beat 1.
         for beat in self.beats:
-            if float(beat).is_integer() and beat != self.meta['length']+1:
+            if float(beat).is_integer() and float(beat) != self.meta['length']+1:
                 self.beats[beat].append(-1)
         # Calculate the sleep times between the playbacks assuming 60bpm. The sleep time then gets
         # "stretched" / "shrunken" by the desired playback speed, see PercussionMachine._player.
