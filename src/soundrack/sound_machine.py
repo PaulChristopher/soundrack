@@ -105,14 +105,24 @@ class Sound:
         self.midinote = midinote
         self.velocity = velocity
         self.tuning = 0.0
-        self.nframes_total = wf.getnframes()
+        framesize = wf.getsampwidth() * wf.getnchannels()
+        data = wf.readframes(wf.getnframes())
+        data = data[:len(data) // framesize * framesize]  # A truncated file may end within a frame
+        self.data = self.frames2array(data, wf.getsampwidth(), wf.getnchannels())
+        # Rely on the data actually read: The header of a truncated file promises more frames
+        self.nframes_total = len(data) // framesize
+        if self.nframes_total < wf.getnframes():
+            logger.warning(f"{filename} is truncated: {self.nframes_total} of {wf.getnframes()} frames available")
+        self.loop = -1
+        self.nframes = self.nframes_total
         if wf.getloops():
-            self.loop = wf.getloops()[0][0]
-            self.nframes = wf.getloops()[0][1] + 2
-        else:
-            self.loop = -1
-            self.nframes = self.nframes_total
-        self.data = self.frames2array(wf.readframes(self.nframes_total), wf.getsampwidth(), wf.getnchannels())
+            loop_start, loop_end = wf.getloops()[0]
+            nframes = min(loop_end + 2, self.nframes_total)
+            if 0 <= loop_start < nframes - 2:
+                self.loop = loop_start
+                self.nframes = nframes
+            else:
+                logger.warning(f"{filename}: Ignoring invalid loop {loop_start}-{loop_end}")
         wf.close()
 
     def play(self, note:int, loop:bool=None, attenuation:float=1.0, tuning:float=0.0):
@@ -437,7 +447,8 @@ class SoundMachine:
             Returns a weakref for a PlayingSound instance or None in case of an error.
             Control playback with PlayingSound.fadeout() or PlayingSound.stop().
             Change PlayingSound.tuning to change the playback speed during playback.
-            Use PlayingSound.bend_increment for a linear speed ramp up during playback.
+            Use PlayingSound.bend_increment for a linear speed ramp up (or down, if negative) during playback.
+            A sound which is slowed down to a standstill by a negative bend_increment has ended.
             Change volume during playback by adjusting PlayingSounds.localvolume.
         """
         sound = None

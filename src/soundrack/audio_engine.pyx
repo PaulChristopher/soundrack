@@ -11,7 +11,8 @@ cimport numpy
 
 def mixaudiobuffers(list playingsounds, list rmlist, int frame_count, numpy.ndarray FADEOUT, int FADEOUTLENGTH, numpy.ndarray SPEED):
     cdef int i, ii, k, l, N, length, looppos, fadeoutpos
-    cdef float speed, pos, j, attenuation
+    cdef float attenuation
+    cdef double speed, pos, j       # float is not precise enough for positions in long samples
     cdef numpy.ndarray b = numpy.zeros(2 * frame_count, numpy.float32)      # output buffer
     cdef float* bb = <float *> (b.data)                                     # and its pointer
     cdef numpy.ndarray z
@@ -27,13 +28,26 @@ def mixaudiobuffers(list playingsounds, list rmlist, int frame_count, numpy.ndar
         speed = SPEED[snd.note - snd.sound.midinote] + snd.tuning
         z = snd.sound.data
         zz = <short *> (z.data)
+
+        # Never access memory outside of the sample: The loops below read frame k and k + 1 with 0 <= k <= length - 2
+        length = min(length, z.shape[0] // 2)
+        if looppos < 0 or looppos + 1 > length - 2:
+            looppos = -1
+        if pos < 0:
+            pos = snd.pos = 0
+        if speed <= 0:
+            speed = 0                   # Stand still, but do not play backwards
+            if snd.bend_increment < 0:  # Slowed down to a standstill: Sound has ended
+                rmlist.append(snd)
+                continue
+
         attenuation = snd.localvolume
 
         N = frame_count
 
         if (pos + frame_count * speed > length - 4) and (looppos == -1):
             rmlist.append(snd)
-            N = <int> ((length - 4 - pos) / speed)
+            N = <int> ((length - 4 - pos) / speed) if speed > 0 else 0
 
         if snd.isfadeout:
             if fadeoutpos > FADEOUTLENGTH:
