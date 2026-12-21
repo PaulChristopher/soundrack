@@ -453,11 +453,12 @@ class SoundMachine:
             Change volume during playback by adjusting PlayingSounds.localvolume.
         """
         sound = None
-        if not isinstance(self._samples[(entry, velocity)], list):
+        samples = self._samples.get((entry, velocity))  # None: Does not exist or soundbank is currently being loaded
+        if not samples:
             logger.debug(f"Requested soundbank entry {entry} with velocity {velocity} does not exist")
             return sound
         try:
-            samples_available = len(self._samples[(entry, velocity)])
+            samples_available = len(samples)
             sample_to_play = 0
             if samples_available == 2:
                 if (entry, velocity) in self._last_played_variant:
@@ -470,15 +471,14 @@ class SoundMachine:
             elif samples_available > 2:
                 if (entry, velocity) in self._last_played_variant:
                     # Choose randomly but do not repeat last variant
-                    samples_allowed_to_choose = list(range(0, samples_available))
-                    samples_allowed_to_choose.remove(self._last_played_variant[(entry, velocity)])
-                    random_index = random.randint(0, len(samples_allowed_to_choose)-1)
-                    sample_to_play = samples_allowed_to_choose[random_index]
+                    # (which may not exist anymore if a different soundbank has been loaded)
+                    last_played = self._last_played_variant[(entry, velocity)]
+                    sample_to_play = random.choice([i for i in range(samples_available) if i != last_played])
                 else:
                     # In case of  first play: Start with variant 0
                     sample_to_play = 0
                 self._last_played_variant[(entry, velocity)] = sample_to_play
-            sound = self._samples[(entry, velocity)][sample_to_play].play(entry, loop=loop, attenuation=attenuation, tuning=tuning)
+            sound = samples[sample_to_play].play(entry, loop=loop, attenuation=attenuation, tuning=tuning)
         except Exception as e:
             logger.error("Error playing sound")
             logger.exception(e)
