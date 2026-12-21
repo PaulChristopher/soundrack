@@ -179,6 +179,11 @@ class SoundMachine:
         latency: string | float, optional
             See documentation sounddevice for more information on latency settings
             and undistorted playback: https://deepwiki.com/spatialaudio/python-sounddevice/4.3-real-time-audio-processing#latency-management
+
+        Raises:
+        -------
+        sounddevice.PortAudioError | ValueError
+            If the audio device does not exist or could not be opened
         """
         self.MAX_SAMPLES:int = 128   # Soundbank size: MAX_SAMPLES allowed
         self.MAX_POLYPHONY:int = 20  # Max number of sounds allowed playing in parallel
@@ -225,17 +230,19 @@ class SoundMachine:
             self._sounddevice.start()
             logger.info(f'Opened audio device #{device}')
         except Exception as e:
-            logger.error(f'Error opening audio device #{device}')
-            logger.exception(e)
+            logger.error(f'Error opening audio device #{device}: {e}')
+            raise
 
     def _stop(self):
-        self._sounddevice.stop()
+        if self._sounddevice:  # None if the audio device could not be opened
+            self._sounddevice.stop()
 
     def load(self, preset:str, samplesdir:str, load_async:bool=False, after_load:callable=None, index_start:int=None, 
              index_end:int=None, should_fill:bool=True) -> threading.Thread|None:
         """Load a soundbank into memory
 
         All sounds currently playing are stopped. Use index_start and index_end to combine parts of several soundbanks.
+        Errors do not raise an exception: Check loading_error_msg after loading, it is empty in case of success.
 
         Parameters:
         -----------
@@ -293,6 +300,10 @@ class SoundMachine:
         index_end = index_end or self.MAX_SAMPLES
 
         # Get full directory name of requested soundbank with ID self.preset
+        if not os.path.isdir(samplesdir):
+            self.loading_error_msg = f'Samples directory does not exist: {samplesdir}'
+            logger.error(self.loading_error_msg)
+            return # Just return and do NOT touch the currently loaded soundbank
         basename = None
         for item in os.listdir(samplesdir):
             if item.startswith("%s " % preset) and os.path.isdir(os.path.join(samplesdir, item)):
@@ -304,7 +315,7 @@ class SoundMachine:
             self.basename = basename
             self.dirname = os.path.join(samplesdir, basename)
         else:
-            self.loading_error_msg = f'Requested soundbank does not exist: {self.preset}'
+            self.loading_error_msg = f'Requested soundbank does not exist: {preset}'
             logger.error(self.loading_error_msg)
             return # Just return and do NOT touch the currently loaded soundbank
 
@@ -393,6 +404,9 @@ class SoundMachine:
 
         if self._files_loaded and not self._files_error:
             logger.info(f'Soundbank successfully loaded: {self.basename}, {self._files_loaded} files')
+        elif not self.loading_error_msg:
+            self.loading_error_msg = f'Soundbank {self.basename}: {self._files_loaded} files loaded, {self._files_error} files with errors'
+            logger.error(self.loading_error_msg)
         self._loading_thread = None
         if self._after_load:
             self._after_load()
