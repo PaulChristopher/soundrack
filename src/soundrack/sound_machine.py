@@ -17,7 +17,8 @@ r2 MyPercussion2_Soundbank
 The directory names needs to be prefixed with a soundbank ID (such as 0 or r1) followed 1) by one space 2)
 and a name / description of the soundbank. Soundbanks are loaded by ID / prefix only.
 
-Audio samples must be uncompressed wave files with a sample rate of 44100 Hz, two channels (stereo).
+Audio samples must be uncompressed wave files with a sample rate of 44100 Hz, stereo or mono, 16 or 24 bit.
+Other files are not loaded.
 
 The audio sample files need to be in the format {entry_no}-{velocity}-{sample-variant}.wav, e.g.
 0.wav ... 127.wav: Simple numbers if velocity is not needed
@@ -106,6 +107,10 @@ class Sound:
         self.midinote = midinote
         self.velocity = velocity
         self.tuning = 0.0
+        samplerate, channels, bits = wf.getframerate(), wf.getnchannels(), 8 * wf.getsampwidth()
+        if samplerate != 44100 or channels not in (1, 2) or bits not in (16, 24):
+            wf.close()
+            raise ValueError(f"Must be 44100 Hz, stereo or mono, 16 or 24 bit, not {samplerate} Hz, {channels} channel(s), {bits} bit")
         framesize = wf.getsampwidth() * wf.getnchannels()
         data = wf.readframes(wf.getnframes())
         data = data[:len(data) // framesize * framesize]  # A truncated file may end within a frame

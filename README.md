@@ -15,7 +15,7 @@ to be installed on your system:
 - Mac: Run ```xcode-select --install``` to install a C compiler. Test with ```gcc --version```.
 
 ## SoundMachine
-Audio samples must be uncompressed .wav-files with a sample rate of 44100 Hz, two channels (stereo).
+Audio samples must be uncompressed .wav-files with a sample rate of 44100 Hz, stereo or mono, 16 or 24 bit. Other files are not loaded.
 
 Use https://www.polyphone.io to extract wave files from sf2-files. Use Polyphone to create loop points for your own samples by
 importing a wave file into Polyphone and using the "Toolbox -> Auto loop" feature. Export wave file again with "Toolbox -> Wav export".
