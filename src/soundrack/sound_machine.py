@@ -210,7 +210,7 @@ class SoundMachine:
         self._fadeout = numpy.linspace(1., 0., self._fadeoutlength)  # by default, float64
         self._fadeout = numpy.power(self._fadeout, 6)
         self._fadeout = numpy.append(self._fadeout, numpy.zeros(self._fadeoutlength, numpy.float32)).astype(numpy.float32)
-        self._speed = numpy.power(2, numpy.arange(0.0, 84.0) / 12).astype(numpy.float32)
+        self._speed = numpy.power(2, numpy.arange(0.0, self.MAX_SAMPLES) / 12).astype(numpy.float32)  # Playback speed per semitone, covers all notes
 
         self._start(sounddevice_id, latency)
 
