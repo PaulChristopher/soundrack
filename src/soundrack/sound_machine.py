@@ -234,6 +234,8 @@ class SoundMachine:
              index_end:int=None, should_fill:bool=True) -> threading.Thread|None:
         """Load a soundbank into memory
 
+        All sounds currently playing are stopped. Use index_start and index_end to combine parts of several soundbanks.
+
         Parameters:
         -----------
         preset: string
@@ -305,8 +307,9 @@ class SoundMachine:
             logger.error(self.loading_error_msg)
             return # Just return and do NOT touch the currently loaded soundbank
 
-        # Clear soundbank entries
+        # Stop all sounds and clear soundbank entries
         logger.info(f'Loading soundbank {self.basename}')
+        self._playingsounds.clear()
         self._clear_soundbank(index_start, index_end)
         
         # Scan directory and try to load the audio samples
@@ -339,6 +342,9 @@ class SoundMachine:
                         logger.error(f"Assertion error: Value {sample_info[key]}' not in range 0-127")
                         self._files_error += 1
                         continue
+                # Partial loading: Skip files outside of the requested range
+                if not index_start <= sample_info["note"] < index_end:
+                    continue
                 # Check available memory
                 fpath = os.path.join(self.dirname, file)
                 fsize = os.path.getsize(fpath)
@@ -402,7 +408,7 @@ class SoundMachine:
 
     def _audiostream_callback(self, outdata, frame_count, time_info, status):
         rmlist = []
-        self._playingsounds = self._playingsounds[-self.MAX_POLYPHONY:]
+        del self._playingsounds[:-self.MAX_POLYPHONY]  # In place: Other threads may add or remove sounds at the same time
         b = audio_engine.mixaudiobuffers(self._playingsounds, rmlist, frame_count, self._fadeout, self._fadeoutlength,
                                          self._speed)
         for e in rmlist:
