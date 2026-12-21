@@ -1,6 +1,6 @@
 [project]
 name = "soundrack"
-version = "0.9.1"
+version = "0.10.0"
 description = "A sample-based, round-robin capable synthesizer and percussion-oriented sequenzer"
 authors = [
   {name="Paul Christopher, Joseph Ernest", email="granularity@web.de" }
@@ -52,6 +52,7 @@ dev = [
 
 [project.urls]
 Repository = "https://github.com/PaulChristopher/soundrack"
+Changelog = "https://github.com/PaulChristopher/soundrack/blob/master/CHANGELOG.md"
  
 [build-system]
 requires = ["setuptools>=75", "cython>=3.0.10", "numpy"]
