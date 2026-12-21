@@ -67,7 +67,7 @@ class PlayingSound:
 
         if loop is None:
             # Autodetec loop mode: If loop markers available, play looped
-            if self.sound.loop > 0:
+            if self.sound.loop != -1:  # 0 is a valid loop start
                 loop = True
             else:
                 loop = False
@@ -77,7 +77,7 @@ class PlayingSound:
         self.nframes_total = self.sound.nframes_total
         if loop and self.loop == -1:  # a loop is request for a file without any loop markers
             self.loop = 0
-        if not loop and self.loop:  # a file containing loop markers is requested for an unlooped playback
+        if not loop and self.loop != -1:  # a file containing loop markers is requested for an unlooped playback
             self.loop = -1
             self.nframes = self.nframes_total
 
