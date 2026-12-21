@@ -125,8 +125,8 @@ print("Dive into 'help' to learn more about PercussionMachine:")
 help(PercussionMachine)
 ```
 
-There is a built-in correction mechanism to avoid metronome time drift. 
-If you experience drifting, calibrate PercussionMachine using calib_player and calib_hearbeat, see /tests/test_metronome.py
+There is a built-in correction mechanism to avoid metronome time drift: Each beat is scheduled for a fixed point in time,
+so delays do not add up. Use /tests/test_metronome.py to compare the timing with a hardware metronome.
 
 ## Tests and Examples
 See [/tests](https://github.com/PaulChristopher/soundrack/tree/master/tests)

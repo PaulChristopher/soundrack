@@ -109,8 +109,7 @@ class PercussionMachine:
         During playback and requested rhythm change: the new rhythm to play after the cycle
         has finished
     """
-    def __init__(self, soundmachine:sound_machine.SoundMachine, speed:int=16, volume:float=1.0, 
-                 calib_player:float=0.999, calib_heartbeat:float=0.995):
+    def __init__(self, soundmachine:sound_machine.SoundMachine, speed:int=16, volume:float=1.0):
         """Create a new PercussionMachine
 
         Parameters:
@@ -121,10 +120,6 @@ class PercussionMachine:
             Initial playback speed in ticks (not BMP!)
         volume: float, optional
             Attenuation 0.0. - 1.0
-        calib_player: float, optional
-            Calibration for _player
-        calib_hearbeat: float, optional
-            Calibration for _heartbeat
         """
 
         self.MAX_RHYTHMS = 50  # So far: 50 JSON files with rhythm definitions
@@ -153,11 +148,6 @@ class PercussionMachine:
 
         self._playing_thread = None
         self._exit = None   # Exit flag _playing_thread, see _player
-
-        self._calibration_player = calib_player
-        self._calibration_heartbeat = calib_heartbeat
-        logger.info("Calibrate the precision of PercussionMachine with "
-                    "PercussionMachine.__init(calib_player=.., calib_heartbeat=..)")
 
         self._callbacks = []    # List of registered event callbacks, see add_event_callback
 
@@ -298,60 +288,43 @@ class PercussionMachine:
         self._heartbeat_thread = None
         logger.debug("Stopped heart beat")
 
+    def _wait_until_next_beat(self, last_beat:float, interval:float) -> float:
+        """Sleep until the next beat is due
+
+        The due time is derived from the last due time and not from the current time. Delays caused by
+        event callbacks or an imprecise sleep function are thus made up for and do not add up.
+
+        Parameters:
+        -----------
+        last_beat: float
+            Due time of the last beat in seconds, see time.perf_counter
+        interval: float
+            Time interval in seconds between the last and the next beat
+
+        Returns:
+        --------
+        float
+            Due time of the next beat. If it has already passed (e.g. callback too slow, computer was in
+            standby) the current time is returned, i.e. missed beats are not played in a quick burst.
+        """
+        now = time.perf_counter()
+        next_beat = max(last_beat + interval, now)
+        if next_beat > now:
+            precision_timer.sleep(next_beat - now)
+        return next_beat
+
     def _heart_beat(self):
-        bpm_old = self.bpm
-        start = []
-        end = []
-        calibration = 1
+        # When in heart beat mode, i.e. percussion machine is not playing: send pulse event only
+        beat_time = time.perf_counter()
         while self._should_beat:
-            # Counteract drifting by a run-time comparison and calculating a correction factor
-            start.append(time.perf_counter())
-            time_to_wait = 60.0/self.bpm
-            if len(start) and len(end):
-                time_waiting_took = end[0]-start[0]
-                if self.bpm == bpm_old:
-                    # Same speed: Try to compensate diviations
-                    calibration = (time_to_wait/time_waiting_took)*self._calibration_heartbeat
-                    start.pop(0)
-                    end.pop(0)
-                else:
-                    # Speed has changed: Reset measurements
-                    calibration = 1*self._calibration_heartbeat
-                    bpm_old = self.bpm
-                    start.clear()
-                    end.clear()
-            # When in heart beat mode, i.e. percussion machine is not playing: send pulse event only
             self._send_event({'type': 'pulse'})
-            precision_timer.sleep(time_to_wait*calibration)
-            end.append(time.perf_counter())
+            beat_time = self._wait_until_next_beat(beat_time, 60.0/self.bpm)
 
     def _player(self):
         self._send_event({'type': 'start', 'rhythm': self.rhythm})
         self._stop_heart_beat()
-        bpm_old = self.bpm
-        length_old = self._rhythms[self.rhythm].meta['length']
-        start = []
-        end = []
-        calibration = 1
+        beat_time = time.perf_counter()
         while self.rhythm >= 0:  # Set to -1 to stop normally after a cycle
-            # Counteract drifting by a run-time comparison and calculating a correction factor
-            start.append(time.perf_counter())
-            should_take = (60.0/bpm_old)*self._rhythms[self.rhythm].meta['length']
-            if len(start) and len(end):
-                took = end[0]-start[0]
-                if self.bpm == bpm_old and self._rhythms[self.rhythm].meta['length'] == length_old:
-                    # Same speed: Try to compensate diviations
-                    calibration = (should_take/took)*self._calibration_player
-                    start.pop(0)
-                    end.pop(0)
-                else:
-                    # Speed has changed / time signature has changed: Reset measurements
-                    calibration = 1*self._calibration_heartbeat
-                    bpm_old = self.bpm
-                    length_old = self._rhythms[self.rhythm].meta['length']
-                    start.clear()
-                    end.clear()
-
             # Rhythm change after cycle?
             if self.rhythm_new is not None:
                 self._send_event({'type': 'change_occured', 'rhythm': self.rhythm, 'rhythm_new': self.rhythm_new})
@@ -361,7 +334,7 @@ class PercussionMachine:
             # Play a rhythm cycle, set self._exit for an early exit inside a cycle.
             for (position, instrument_beats), sleeptime in self._rhythms[self.rhythm].beats:
                 if sleeptime:
-                    precision_timer.sleep(sleeptime*self._stretch*calibration)
+                    beat_time = self._wait_until_next_beat(beat_time, sleeptime*self._stretch)
                 for instrument_beat in instrument_beats:
                     try:
                         if isinstance(instrument_beat, int):
@@ -392,8 +365,6 @@ class PercussionMachine:
                         logger.exception(e)
                 if self._exit:  # Fast stop
                     break
-            # Rhythm cycle ended
-            end.append(time.perf_counter())
 
         if self._exit:
             self._send_event(

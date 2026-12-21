@@ -3,7 +3,7 @@ import os
 import sys
 import time
 
-from soundmachine import SoundMachine
+from soundrack import SoundMachine
 
 # TODO Change ID to fit your setup, see test_sound.py
 VALID_SOUNDDEVICE_ID = 1 

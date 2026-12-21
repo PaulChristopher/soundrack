@@ -5,6 +5,7 @@ build/
 dist/
 wheels/
 *.egg-info
+claude/*
 
 # Cython-generated files
 *.pyd
