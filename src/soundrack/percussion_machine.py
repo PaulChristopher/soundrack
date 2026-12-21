@@ -70,12 +70,12 @@ class Rhythm:
         self.beats = self.rhythm['beats']
         # Check format
         assert 'length' in self.meta, f"No cycle length given"
-        assert isinstance(self.meta['length'], int) and self.meta['length'] >= 2, f"Wrong length given: Must be integer value <=2"
+        assert isinstance(self.meta['length'], int) and self.meta['length'] >= 2, f"Wrong length given: Must be integer value >=2"
         for beat in range(1, self.meta['length'] + 2):  # +1:range starts with 1; +2:add an empty end marker!
             _beat = str(beat)
             if _beat not in self.beats:
                 self.beats[_beat] = []
-        self.beats = OrderedDict(sorted(self.beats.items()))
+        self.beats = OrderedDict(sorted(self.beats.items(), key=lambda item: float(item[0])))
         keys = list(self.beats.keys())
         assert keys[0]==str(1) and keys[-1]==str(self.meta['length']+1), f"Keys/beats out of range 1..length"
         # Add pulse markers (=-1) to all main beats such as 1, 2... Pulse markers fire a
