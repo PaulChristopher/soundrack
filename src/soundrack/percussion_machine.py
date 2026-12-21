@@ -345,7 +345,7 @@ class PercussionMachine:
         while self.rhythm >= 0:  # Set to -1 to stop normally after a cycle
             # Rhythm change after cycle?
             if self.rhythm_new is not None:
-                self._send_event({'type': 'change_occured', 'rhythm': self.rhythm, 'rhythm_new': self.rhythm_new})
+                self._send_event({'type': 'change_occurred', 'rhythm': self.rhythm, 'rhythm_new': self.rhythm_new})
                 self.rhythm = self.rhythm_new
                 self.rhythm_new = None
 
@@ -389,7 +389,7 @@ class PercussionMachine:
                 {'type': 'exit', 'rhythm': self.rhythm_stop_requested, 'rhythm_new': self.rhythm_new})
         else:
             self._send_event(
-                {'type': 'stop_occured', 'rhythm': self.rhythm_stop_requested})
+                {'type': 'stop_occurred', 'rhythm': self.rhythm_stop_requested})
 
         with self._heartbeat_lock:  # play() may be called again as soon as _playing_thread is None
             self._playing_thread = self._exit = self.rhythm_new = self.rhythm_stop_requested = None
@@ -547,7 +547,7 @@ class PercussionMachine:
             Supported events:
                 start  (playback begin)
                 stop_requested (regular stop after cycle has finished)
-                stop_occured (fired after rhythm has been stopped)
+                stop_occurred (fired after rhythm has been stopped)
                 stop_canceled (fired after a stop has benn canceled)
                 exit   (immediate stop)
                 change_requested (fired at request for a rhythm change)
