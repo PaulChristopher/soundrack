@@ -389,22 +389,30 @@ name = "soundrack"
 version = "0.9.1"
 source = { editable = "." }
 dependencies = [
-    { name = "cython" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "psutil" },
-    { name = "setuptools" },
     { name = "sounddevice" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "cython" },
+    { name = "setuptools" },
     { name = "soundfile" },
 ]
 
 [package.metadata]
 requires-dist = [
-    { name = "cython", specifier = ">=3.0.10" },
     { name = "numpy", specifier = ">=2.4.6" },
     { name = "psutil", specifier = ">=7.2.2" },
-    { name = "setuptools", specifier = ">=75.0.0" },
     { name = "sounddevice", specifier = ">=0.5.6" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "cython", specifier = ">=3.0.10" },
+    { name = "setuptools", specifier = ">=75.0.0" },
     { name = "soundfile", specifier = ">=0.14.0" },
 ]
 

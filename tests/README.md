@@ -9,6 +9,9 @@ They also serve as examples of how to use soundrack in your own code.
 Most of them need a sound device: List your devices with `python test_sound.py -l` and set `VALID_SOUNDDEVICE_ID`
 in the script accordingly. Some scripts wait for keyboard input.
 
+`test_sound.py` needs the package `soundfile`. `uv` installs it automatically for development. If you have installed soundrack
+with pip, run `pip install soundfile` first.
+
 | Script | Purpose |
 | --- | --- |
 | `test_sound.py` | List the available sound devices and play a wav file |

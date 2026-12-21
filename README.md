@@ -13,6 +13,8 @@ Not for every platform, a built wheel is provided. If there is no wheel availabl
 to be installed on your system: 
 - Windows: https://wiki.python.org/python/platforms/WindowsCompilers.html
 - Mac: Run ```xcode-select --install``` to install a C compiler. Test with ```gcc --version```.
+- Linux (Debian/Ubuntu): Run ```sudo apt install build-essential python3-dev libportaudio2``` to install a C compiler, the Python headers and
+the PortAudio library, which is needed for playback.
 
 ## SoundMachine
 Audio samples must be uncompressed .wav-files with a sample rate of 44100 Hz, stereo or mono, 16 or 24 bit. Other files are not loaded.

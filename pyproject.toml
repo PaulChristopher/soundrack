@@ -37,17 +37,22 @@ classifiers = [
 keywords = ["samples", "wave file", "round robin", "drum machine", "percussion", "drum", "synthesizer", "player", "mixer", "sequenzer", "MIDI"]
 requires-python = ">=3.11.0"
 dependencies = [
-    "cython>=3.0.10",
     "numpy>=2.4.6",
     "psutil>=7.2.2",
-    "setuptools>=75.0.0",
     "sounddevice>=0.5.6",
-    "soundfile>=0.14.0",
+]
+
+# Only needed for development, not installed for users of the package
+[dependency-groups]
+dev = [
+    "cython>=3.0.10",      # Building with setup.py directly, see PACKAGING.md
+    "setuptools>=75.0.0",  # Building with setup.py directly, see PACKAGING.md
+    "soundfile>=0.14.0",   # tests/test_sound.py
 ]
 
 [project.urls]
 Repository = "https://github.com/PaulChristopher/soundrack"
  
 [build-system]
-requires = ["setuptools>=75", "cython", "numpy"]
+requires = ["setuptools>=75", "cython>=3.0.10", "numpy"]
 build-backend = "setuptools.build_meta"
