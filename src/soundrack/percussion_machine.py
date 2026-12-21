@@ -163,6 +163,8 @@ class PercussionMachine:
              load_async:bool=False, after_load:callable=None):
         """Load a rhythm soundbank (samples and rhythm definition files) from rhythmsdir
 
+        The rhythms of the previous soundbank are replaced. If a rhythm is playing, playback is stopped.
+
         Parameters:
         -----------
         preset: string
@@ -185,20 +187,32 @@ class PercussionMachine:
         Threading.thread
             In case of load_async=True: Loading thread
         """
+        self._stop_playback()  # Changing the soundbank during playback is not supported
         self._after_load = after_load
         return self._soundmachine.load(preset, rhythmsdir, load_async=load_async, 
                                        after_load=self._post_load, index_start=index_start, index_end=index_end)
 
+    def _stop_playback(self):
+        """Stop playback as soon as possible and wait until it has stopped"""
+        playing_thread = self._playing_thread
+        if playing_thread:
+            logger.warning("Loading a soundbank during playback: Stopping playback")
+            self.exit()
+            playing_thread.join()
+
     def _post_load(self):
         loaded_rhythms_dir = self._soundmachine.dirname
+        rhythms = {}
         for rhythm in range(self.MAX_RHYTHMS):
             file = os.path.join(loaded_rhythms_dir, "%d.json" % rhythm)
             if os.path.isfile(file):
                 try:
-                    self._rhythms[rhythm] = Rhythm(file)
+                    rhythms[rhythm] = Rhythm(file)
                 except Exception as e:
                     logger.error(f"Error loading and parsing {file}")
                     logger.exception(e)
+        self._stop_playback()  # Playback may have been started again during asynchronous loading
+        self._rhythms = rhythms  # Replace all rhythms at once, do not keep those of the previous soundbank
         if self._after_load:
             self._after_load()
 
