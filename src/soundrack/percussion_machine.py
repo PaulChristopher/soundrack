@@ -464,8 +464,7 @@ class PercussionMachine:
             if rhythm != self.rhythm_new:
                 self._send_event({'type': 'change_requested',
                                  'rhythm': self.rhythm, 'rhythm_new': rhythm})
-                self.rhythm_new = sorted(
-                    [0, rhythm, len(self._rhythms) - 1])[1]
+                self.rhythm_new = rhythm
                 logger.info(f"Changing to rhythm {self.rhythm_new}")
             else:
                 logger.info(
@@ -478,7 +477,7 @@ class PercussionMachine:
     def cancel(self):
         """Cancel a scheduled rhythm change / rhythm stop
         """
-        if self._playing_thread and self.rhythm_new:
+        if self._playing_thread and self.rhythm_new is not None:  # 0 is a valid rhythm
             self._send_event(
                 {'type': 'change_canceled', 'rhythm': self.rhythm, 'rhythm_new': self.rhythm_new})
             self.rhythm_new = None
