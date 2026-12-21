@@ -412,6 +412,7 @@ class SoundMachine:
             except Exception:
                 pass
         b *= self.volume
+        numpy.clip(b, -32768, 32767, out=b)  # Limit loud mixes, otherwise int16 overflows
         outdata[:] = b.reshape(outdata.shape)
 
     def set_volume(self, volume:float):
