@@ -4,6 +4,7 @@ Needs no sound device and no waiting: The clock and the sleep function are simul
 Run with "python -m unittest test_autom_tempo_change -v" inside the directory /tests
 
 """
+import threading
 import types
 import unittest
 from unittest import mock
@@ -64,8 +65,9 @@ class TempoChangeTest(unittest.TestCase):
             self.actions[count]()
 
     def run_heartbeat(self, pulses):
-        self.actions[pulses] = lambda: setattr(self.pm, '_should_beat', False)
-        self.pm._heart_beat()
+        stop = threading.Event()
+        self.actions[pulses] = stop.set
+        self.pm._heart_beat(stop)
 
     def run_player(self, pulses):
         self.actions[pulses] = lambda: setattr(self.pm, 'rhythm', -1)

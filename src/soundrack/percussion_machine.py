@@ -156,7 +156,8 @@ class PercussionMachine:
 
         # Start heartbeat: Runs only if there is no playback.
         self._heartbeat_thread = None
-        self._should_beat = True
+        self._heartbeat_stop = threading.Event()  # Stop signal of the current _heartbeat_thread
+        self._heartbeat_lock = threading.Lock()   # Playback end and start must not overlap, see _player
         self._start_heart_beat()
 
     def load(self, preset:str, rhythmsdir:str, index_start:int=None, index_end:int=None, 
@@ -292,13 +293,15 @@ class PercussionMachine:
 
     def _start_heart_beat(self):
         if not self._heartbeat_thread:
-            self._heartbeat_thread = threading.Thread(target=self._heart_beat, daemon=True)
-            self._should_beat = True
+            # Every heartbeat has its own stop signal: A stopped heartbeat may still be sleeping and
+            # must not be revived by a restart.
+            self._heartbeat_stop = threading.Event()
+            self._heartbeat_thread = threading.Thread(target=self._heart_beat, args=(self._heartbeat_stop,), daemon=True)
             self._heartbeat_thread.start()
             logger.debug("Started heart beat")
 
     def _stop_heart_beat(self):
-        self._should_beat = False
+        self._heartbeat_stop.set()
         self._heartbeat_thread = None
         logger.debug("Stopped heart beat")
 
@@ -327,16 +330,17 @@ class PercussionMachine:
             precision_timer.sleep(next_beat - now)
         return next_beat
 
-    def _heart_beat(self):
+    def _heart_beat(self, stop:threading.Event):
         # When in heart beat mode, i.e. percussion machine is not playing: send pulse event only
         beat_time = time.perf_counter()
-        while self._should_beat:
+        while not stop.is_set():
             self._send_event({'type': 'pulse'})
             beat_time = self._wait_until_next_beat(beat_time, 60.0/self.bpm)
 
     def _player(self):
         self._send_event({'type': 'start', 'rhythm': self.rhythm})
-        self._stop_heart_beat()
+        with self._heartbeat_lock:  # Wait until a previous playback has restarted the heartbeat
+            self._stop_heart_beat()
         beat_time = time.perf_counter()
         while self.rhythm >= 0:  # Set to -1 to stop normally after a cycle
             # Rhythm change after cycle?
@@ -387,8 +391,9 @@ class PercussionMachine:
             self._send_event(
                 {'type': 'stop_occured', 'rhythm': self.rhythm_stop_requested})
 
-        self._playing_thread = self._exit = self.rhythm_new = self.rhythm_stop_requested = None
-        self._start_heart_beat()
+        with self._heartbeat_lock:  # play() may be called again as soon as _playing_thread is None
+            self._playing_thread = self._exit = self.rhythm_new = self.rhythm_stop_requested = None
+            self._start_heart_beat()
 
     def play(self, rhythm:int) -> threading.Thread|None:
         """Play a rhythm
